@@ -152,13 +152,14 @@ def test_homepage_showcases_portfolio_content(client):
     assert "Featured Work" in text
     assert "Portfolio Auth System" in text
     assert "https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ah0349900%40gmail.com" in text
-    assert "https://github.com/Ahmedouf159" in text
+    assert "https://github.com/Ahmed7415" in text
     assert "https://www.youtube.com/channel/UCT0xlDQpWRaoBcnQccRV7HA" in text
     assert "https://www.facebook.com/profile.php?id=61590814408287" in text
     assert "https://wa.me/201015335063" in text
     assert "assets/showcase/site-demo.mp4" in text
     assert "assets/showcase/dashboard.png" in text
     assert "assets/showcase/quote-builder.png" in text
+    assert "assets/showcase/github-repo.svg" in text
 
 
 def test_security_headers_are_present(client):
@@ -213,7 +214,7 @@ def test_projects_page_reads_like_case_studies(client):
     assert "assets/showcase/mobile-home.png" in text
     assert "Role" in text
     assert "Impact" in text
-    assert "https://github.com/Ahmedouf159" in text
+    assert "https://github.com/Ahmed7415" in text
     assert "https://www.youtube.com/channel/UCT0xlDQpWRaoBcnQccRV7HA" in text
 
 
