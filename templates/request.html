@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% set title = "Project Request | Codac with Ahmed" %}
+{% set description = "Send a useful project brief to Ahmed and receive a simple next-step plan." %}
+
+{% block content %}
+<section class="pageTop pageTop--request">
+  <div class="container" data-reveal>
+    <span class="hero-kicker">Useful client tool</span>
+    <h1 class="pageTitle">Project Request Brief</h1>
+    <p class="pageSub">Tell Ahmed what you want to build. The website saves your request as a lead and gives you the next best step.</p>
+  </div>
+</section>
+
+<section class="section requestTool" data-reveal>
+  <div class="requestTool__grid">
+    <form class="requestForm" method="post" action="{{ url_for('pages.project_request') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="dashPanel__head">
+        <div>
+          <h2 class="dashH2">Send the brief</h2>
+          <p class="muted small">This is better than a normal contact form because it creates a lead in the admin panel.</p>
+        </div>
+      </div>
+
+      <label class="formGroup">
+        <span>Name</span>
+        <input class="input" name="name" value="{{ form.name or '' }}" placeholder="Ahmed" required>
+      </label>
+
+      <label class="formGroup">
+        <span>Email</span>
+        <input class="input" type="email" name="email" value="{{ form.email or '' }}" placeholder="you@example.com" required>
+      </label>
+
+      <div class="requestForm__row">
+        <label class="formGroup">
+          <span>Project type</span>
+          <select name="project_type" required>
+            {% set selected_type = form.project_type or 'business' %}
+            <option value="portfolio" {{ 'selected' if selected_type == 'portfolio' else '' }}>Portfolio</option>
+            <option value="business" {{ 'selected' if selected_type == 'business' else '' }}>Business website</option>
+            <option value="store" {{ 'selected' if selected_type == 'store' else '' }}>Online store</option>
+            <option value="dashboard" {{ 'selected' if selected_type == 'dashboard' else '' }}>Dashboard / portal</option>
+            <option value="automation" {{ 'selected' if selected_type == 'automation' else '' }}>Python automation</option>
+          </select>
+        </label>
+
+        <label class="formGroup">
+          <span>Budget</span>
+          <select name="budget" required>
+            {% set selected_budget = form.budget or 'not_sure' %}
+            <option value="not_sure" {{ 'selected' if selected_budget == 'not_sure' else '' }}>Not sure yet</option>
+            <option value="starter" {{ 'selected' if selected_budget == 'starter' else '' }}>$25+</option>
+            <option value="standard" {{ 'selected' if selected_budget == 'standard' else '' }}>$75+</option>
+            <option value="pro" {{ 'selected' if selected_budget == 'pro' else '' }}>$150+</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="formGroup">
+        <span>Timeline</span>
+        <select name="timeline" required>
+          {% set selected_timeline = form.timeline or 'normal' %}
+          <option value="flexible" {{ 'selected' if selected_timeline == 'flexible' else '' }}>Flexible</option>
+          <option value="normal" {{ 'selected' if selected_timeline == 'normal' else '' }}>1-2 weeks</option>
+          <option value="fast" {{ 'selected' if selected_timeline == 'fast' else '' }}>This week</option>
+          <option value="urgent" {{ 'selected' if selected_timeline == 'urgent' else '' }}>Urgent</option>
+        </select>
+      </label>
+
+      <label class="formGroup">
+        <span>Project idea</span>
+        <textarea name="message" rows="6" placeholder="Example: I need a small business website with login, admin dashboard, and contact form." required>{{ form.message or '' }}</textarea>
+      </label>
+
+      <button class="btn btn--primary w100" type="submit">Create Project Brief</button>
+    </form>
+
+    <aside class="requestResult">
+      {% if brief %}
+        <span class="hero-kicker">Saved request</span>
+        <h2>{{ brief.name }}, your brief is ready.</h2>
+        <div class="requestScore">
+          <span>{{ brief.lead_score }}</span>
+          <small>/100 lead score</small>
+        </div>
+        <dl class="requestSummary">
+          <div><dt>Type</dt><dd>{{ brief.project_type | replace('_', ' ') | title }}</dd></div>
+          <div><dt>Budget</dt><dd>{{ brief.budget | replace('_', ' ') | title }}</dd></div>
+          <div><dt>Timeline</dt><dd>{{ brief.timeline | replace('_', ' ') | title }}</dd></div>
+        </dl>
+        <div class="notice">
+          <strong>Next step:</strong> {{ brief.next_step }}
+        </div>
+        <a class="btn btn--primary w100" href="{{ contact_url }}" target="_blank" rel="noopener noreferrer">Email Ahmed now</a>
+      {% else %}
+        <span class="hero-kicker">Why this is useful</span>
+        <h2>A real lead capture system.</h2>
+        <p class="muted">When someone submits this form, Ahmed gets a structured project request in the admin panel with a score and follow-up step.</p>
+        <div class="requestChecklist">
+          <span>Visitor gives project details</span>
+          <span>Website saves it to the database</span>
+          <span>Admin panel shows the lead</span>
+          <span>Ahmed knows what to reply next</span>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

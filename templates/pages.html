@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% set title = "Pages | Codac with Ahmed" %}
+{% set description = "Organized page directory for Codac with Ahmed: portfolio pages, tools, account pages, and project links." %}
+
+{% block content %}
+<section class="pageTop">
+  <div class="container" data-reveal>
+    <span class="hero-kicker">Website map</span>
+    <h1 class="pageTitle">All Pages</h1>
+    <p class="pageSub">One organized place for every useful page, tool, and account area in the website.</p>
+  </div>
+</section>
+
+<section class="section pageDirectory">
+  <div class="container pageDirectory__grid">
+    <article class="pageGroup">
+      <div class="pageGroup__head">
+        <span class="pageGroup__icon">01</span>
+        <div>
+          <h2>Main Website</h2>
+          <p class="muted">The simple public pages visitors need first.</p>
+        </div>
+      </div>
+      <div class="pageLinks">
+        <a href="{{ url_for('pages.index') }}"><strong>Home</strong><span>Main portfolio overview</span></a>
+        <a href="{{ url_for('pages.about') }}"><strong>About</strong><span>Ahmed, skills, and services summary</span></a>
+        <a href="{{ url_for('pages.projects') }}"><strong>Projects</strong><span>Selected work and project details</span></a>
+        <a href="{{ url_for('pages.pricing') }}"><strong>Pricing</strong><span>Package starting points</span></a>
+      </div>
+    </article>
+
+    <article class="pageGroup pageGroup--hot">
+      <div class="pageGroup__head">
+        <span class="pageGroup__icon">02</span>
+        <div>
+          <h2>Tools</h2>
+          <p class="muted">Interactive features that make the site feel advanced.</p>
+        </div>
+      </div>
+      <div class="pageLinks">
+        <a href="{{ url_for('pages.blueprint') }}"><strong>Blueprint Studio</strong><span>Turn an idea into pages, features, stack, roadmap, and risks</span></a>
+        <a href="{{ url_for('pages.quote') }}"><strong>Quote Builder</strong><span>ML estimate, roadmap, PDF proposal, audit score</span></a>
+        <a href="{{ url_for('pages.project_request') }}"><strong>Project Request</strong><span>Send a structured brief that appears in the admin panel</span></a>
+        <a href="{{ url_for('pages.quote') }}#audit"><strong>Website Score Audit</strong><span>Score a website and get improvement tips</span></a>
+        <a href="{{ url_for('pages.quote_proposal_pdf') }}"><strong>Proposal PDF</strong><span>Generate a downloadable project proposal</span></a>
+      </div>
+    </article>
+
+    <article class="pageGroup">
+      <div class="pageGroup__head">
+        <span class="pageGroup__icon">03</span>
+        <div>
+          <h2>Proof</h2>
+          <p class="muted">Extra pages kept away from the main menu to reduce confusion.</p>
+        </div>
+      </div>
+      <div class="pageLinks">
+        <a href="{{ url_for('pages.testimonials') }}"><strong>Testimonials</strong><span>Demo client proof and ratings</span></a>
+        <a href="{{ url_for('pages.case_studies') }}"><strong>Case Studies</strong><span>Detailed project stories</span></a>
+        <a href="{{ github_url }}" target="_blank" rel="noopener noreferrer"><strong>GitHub</strong><span>Code and repositories</span></a>
+        <a href="{{ youtube_url }}" target="_blank" rel="noopener noreferrer"><strong>YouTube</strong><span>Channel and project videos</span></a>
+      </div>
+    </article>
+
+    <article class="pageGroup">
+      <div class="pageGroup__head">
+        <span class="pageGroup__icon">04</span>
+        <div>
+          <h2>Account</h2>
+          <p class="muted">Login area and private dashboard links.</p>
+        </div>
+      </div>
+      <div class="pageLinks">
+        {% if current_user %}
+          <a href="{{ url_for('user.dashboard') }}"><strong>Dashboard</strong><span>Saved quotes, project tracker, and secret offer</span></a>
+          <a href="{{ url_for('user.profile') }}"><strong>Profile</strong><span>Username and password settings</span></a>
+          <a href="{{ url_for('settings.settings') }}"><strong>Settings</strong><span>Theme preferences</span></a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.admin_dashboard') }}"><strong>Admin</strong><span>Lead CRM and project management</span></a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('auth.login') }}"><strong>Login</strong><span>Open your dashboard</span></a>
+          <a href="{{ url_for('auth.signup') }}"><strong>Sign up</strong><span>Create an account and enter dashboard</span></a>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="pageGroup pageGroup--wide">
+      <div class="pageGroup__head">
+        <span class="pageGroup__icon">05</span>
+        <div>
+          <h2>Recommended Flow</h2>
+          <p class="muted">The clean order for visitors who do not know where to start.</p>
+        </div>
+      </div>
+      <div class="flowSteps">
+        <a href="{{ url_for('pages.index') }}"><span>1</span><strong>Home</strong><small>Understand the brand</small></a>
+        <a href="{{ url_for('pages.blueprint') }}"><span>2</span><strong>Blueprint</strong><small>Plan the project</small></a>
+        <a href="{{ url_for('pages.quote') }}"><span>3</span><strong>Quote</strong><small>Estimate the project</small></a>
+        <a href="{{ url_for('pages.project_request') }}"><span>4</span><strong>Request</strong><small>Send the useful brief</small></a>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

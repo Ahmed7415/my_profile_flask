@@ -21,6 +21,12 @@ user_bp = Blueprint("user", __name__)
 @login_required
 def dashboard():
     user_id = session["user_id"]
+    user = find_user_by_id(user_id)
+    if not user:
+        session.clear()
+        flash("Please login first.", "warning")
+        return redirect(url_for("auth.login"))
+
     return render_template(
         "dashboard.html",
         portal_stats=portal_stats_for_user(user_id),

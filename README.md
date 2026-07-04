@@ -12,6 +12,9 @@ A polished personal portfolio and account system for Codac with Ahmed, built wit
 - CSRF protection for mutating requests
 - Safer session cookie settings
 - Responsive portfolio UI with project case studies, contact flows, and dark/light/system theme
+- Global command palette for fast page and account navigation
+- Admin traffic analytics with visitors, page views, login conversion, 7-day trends, and CSV export
+- Local machine-learning quote prediction, website audit, roadmap, and PDF proposal tools
 - Pytest coverage for pages, auth, profile, CSRF, and theme behavior
 - GitHub Actions workflow for automated test runs
 

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set title = "Project Blueprint Studio | Codac with Ahmed" %}
+{% set description = "Turn a rough project idea into pages, features, roadmap, risks, stack, and launch checklist." %}
+
+{% block content %}
+<section class="blueprintHero">
+  <div class="container blueprintHero__grid" data-reveal>
+    <div>
+      <span class="hero-kicker">Big useful tool</span>
+      <h1>Project Blueprint Studio</h1>
+      <p>Write a rough idea and the website turns it into a practical build plan: pages, features, stack, roadmap, risks, and launch checklist.</p>
+      <div class="hero-buttons">
+        <a class="btn primary" href="#blueprintTool">Build blueprint</a>
+        <a class="btn outline" href="{{ url_for('pages.project_request') }}">Send request</a>
+      </div>
+    </div>
+    <div class="blueprintHero__panel" aria-hidden="true">
+      <span>Idea</span>
+      <strong>Plan</strong>
+      <span>Roadmap</span>
+      <strong>Launch</strong>
+    </div>
+  </div>
+</section>
+
+<section class="section blueprintStudio" id="blueprintTool" data-reveal>
+  <form class="blueprintForm" id="blueprintForm" data-contact-email="{{ contact_email }}">
+    <div class="dashPanel__head">
+      <div>
+        <span class="hero-kicker">Input</span>
+        <h2 class="dashH2">Describe the project</h2>
+      </div>
+      <span class="muted small">No paid API needed</span>
+    </div>
+
+    <label class="formGroup">
+      <span>Project idea</span>
+      <textarea name="idea" rows="7" placeholder="Example: I need a restaurant website with menu, online orders, admin dashboard, login, and WhatsApp contact." required></textarea>
+    </label>
+
+    <div class="requestForm__row">
+      <label class="formGroup">
+        <span>Main audience</span>
+        <input class="input" name="audience" value="small business customers" placeholder="small business customers">
+      </label>
+      <label class="formGroup">
+        <span>Main goal</span>
+        <input class="input" name="goal" value="get more project requests" placeholder="get more project requests">
+      </label>
+    </div>
+
+    <button class="btn btn--primary w100" type="submit">Generate Blueprint</button>
+    <p class="blueprintStatus" id="blueprintStatus" aria-live="polite"></p>
+  </form>
+
+  <aside class="blueprintOutput" id="blueprintOutput" aria-live="polite">
+    <div class="blueprintEmpty">
+      <span class="hero-kicker">Output</span>
+      <h2>Your blueprint appears here.</h2>
+      <p class="muted">The result is structured like a real client planning document, so visitors can understand what should be built next.</p>
+    </div>
+  </aside>
+</section>
+{% endblock %}

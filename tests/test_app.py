@@ -23,9 +23,115 @@ def login(client, identity="ahmed", password="password123"):
 
 
 def test_public_pages_load(client):
-    for path in ["/", "/about", "/services", "/pricing", "/quote", "/projects", "/testimonials", "/case-studies"]:
+    for path in ["/", "/about", "/pages", "/pricing", "/request", "/blueprint", "/quote", "/projects", "/testimonials", "/case-studies"]:
         response = client.get(path)
         assert response.status_code == 200
+
+
+def test_pages_directory_organizes_site_links(client):
+    response = client.get("/pages")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "All Pages" in text
+    assert "Main Website" in text
+    assert "Blueprint Studio" in text
+    assert "Quote Builder" in text
+    assert "Project Request" in text
+    assert "Website Score Audit" in text
+    assert "Testimonials" in text
+    assert "Case Studies" in text
+    assert "Recommended Flow" in text
+    assert "Login" in text
+
+
+def test_logged_in_dots_menu_links_to_pages(client):
+    signup(client)
+
+    response = client.get("/dashboard")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'href="/pages"' in text
+    assert ">Pages<" in text
+
+
+def test_services_redirects_to_about(client):
+    response = client.get("/services")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/about")
+
+
+def test_main_navigation_is_simplified(client):
+    response = client.get("/")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert '>Services<' not in text
+    assert '>Pricing<' in text
+    assert '>Quote<' in text
+    assert 'href="/pages"' in text
+    assert ">All Pages<" in text
+    assert 'id="commandPalette"' in text
+    assert 'id="commandInput"' in text
+    assert 'href="/blog"' not in text
+
+
+def test_command_palette_contains_site_directory(client):
+    response = client.get("/")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'id="commandPalette"' in text
+    for path in [
+        "/",
+        "/about",
+        "/pricing",
+        "/quote",
+        "/projects",
+        "/pages",
+        "/testimonials",
+        "/case-studies",
+        "/request",
+        "/blueprint",
+        "/login",
+        "/signup",
+    ]:
+        assert f'href="{path}"' in text
+
+
+def test_floating_ask_widget_accepts_message(client):
+    response = client.get("/")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'id="askHelper"' in text
+    assert 'id="askHelperForm"' in text
+    assert 'id="askHelperMessage"' in text
+    assert 'data-contact-email="ah0349900@gmail.com"' in text
+    assert "Send Message" in text
+
+
+def test_language_switcher_renders(client):
+    response = client.get("/")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'data-lang-option="en"' in text
+    assert 'data-lang-option="ar"' in text
+    assert 'data-lang-option="fr"' in text
+    assert 'data-i18n="nav.home"' in text
+    assert 'data-i18n="ask.send"' in text
+
+
+def test_pages_have_breadcrumbs(client):
+    response = client.get("/quote")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'class="breadcrumbs"' in text
+    assert 'aria-current="page">Quote</span>' in text
 
 
 def test_homepage_showcases_portfolio_content(client):
@@ -39,11 +145,20 @@ def test_homepage_showcases_portfolio_content(client):
     assert "Codac with Ahmed" in text
     assert "@A7med-code" in text
     assert "Ahmed builds Flask apps that feel complete" in text
+    assert "Live site pulse" in text
+    assert "A website that does useful work." in text
+    assert "Start with one useful action." in text
+    assert "Generate a project blueprint" in text
     assert "Featured Work" in text
     assert "Portfolio Auth System" in text
     assert "https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ah0349900%40gmail.com" in text
     assert "https://github.com/Ahmedouf159" in text
     assert "https://www.youtube.com/channel/UCT0xlDQpWRaoBcnQccRV7HA" in text
+    assert "https://www.facebook.com/profile.php?id=61590814408287" in text
+    assert "https://wa.me/201015335063" in text
+    assert "assets/showcase/site-demo.mp4" in text
+    assert "assets/showcase/dashboard.png" in text
+    assert "assets/showcase/quote-builder.png" in text
 
 
 def test_security_headers_are_present(client):
@@ -68,6 +183,9 @@ def test_health_robots_and_sitemap(client):
     text = sitemap.get_data(as_text=True)
     assert sitemap.status_code == 200
     assert "<urlset" in text
+    assert "http://127.0.0.1:5000/services" not in text
+    assert "http://127.0.0.1:5000/case-studies" not in text
+    assert "http://127.0.0.1:5000/pages" in text
     assert "http://127.0.0.1:5000/quote" in text
     assert "http://127.0.0.1:5000/projects" in text
 
@@ -89,7 +207,10 @@ def test_projects_page_reads_like_case_studies(client):
 
     assert response.status_code == 200
     assert "Selected Projects" in text
-    assert "Search & Filter UI" in text
+    assert "Mobile Portfolio Experience" in text
+    assert "Project Quote Builder" in text
+    assert "Admin Analytics Panel" in text
+    assert "assets/showcase/mobile-home.png" in text
     assert "Role" in text
     assert "Impact" in text
     assert "https://github.com/Ahmedouf159" in text
@@ -117,9 +238,69 @@ def test_quote_builder_page_renders(client):
     assert "Download Proposal PDF" in text
     assert "ML Success Prediction" in text
     assert "Build Roadmap" in text
+    assert "Website Score Audit" in text
+    assert "auditForm" in text
     assert "roadmapTimeline" in text
     assert "quoteForm" in text
     assert "portfolio" in text
+
+
+def test_project_request_creates_admin_lead(client):
+    response = client.post(
+        "/request",
+        data={
+            "name": "Test Client",
+            "email": "client@example.com",
+            "project_type": "dashboard",
+            "budget": "pro",
+            "timeline": "normal",
+            "message": "I need a dashboard with login, admin tools, reports, and project tracking.",
+        },
+        follow_redirects=True,
+    )
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Project request saved" in text
+    assert "lead score" in text
+    assert "High-priority lead" in text or "Next step:" in text
+
+    signup(client)
+    admin = client.get("/admin")
+    admin_text = admin.get_data(as_text=True)
+
+    assert admin.status_code == 200
+    assert "Project Requests" in admin_text
+    assert "Test Client" in admin_text
+    assert "client@example.com" in admin_text
+
+
+def test_blueprint_studio_page_and_api(client):
+    page = client.get("/blueprint")
+    text = page.get_data(as_text=True)
+
+    assert page.status_code == 200
+    assert "Project Blueprint Studio" in text
+    assert "Generate Blueprint" in text
+    assert 'id="blueprintForm"' in text
+
+    response = client.post(
+        "/api/project-blueprint",
+        json={
+            "idea": "I need an online store with login, cart, product pages, admin reports, and order tracking.",
+            "audience": "local shop customers",
+            "goal": "sell products online",
+        },
+    )
+    data = response.get_json()
+    blueprint = data["blueprint"]
+
+    assert response.status_code == 200
+    assert data["ok"] is True
+    assert blueprint["project_type"] == "Online store"
+    assert "Cart / checkout" in blueprint["pages"]
+    assert "Admin dashboard" in blueprint["features"]
+    assert blueprint["score"] >= 50
 
 
 def test_quote_proposal_pdf_downloads(client):
@@ -263,6 +444,37 @@ def test_admin_panel_shows_ml_charts_and_recent_predictions(client):
     assert "store" in text
 
 
+def test_admin_panel_shows_website_traffic_and_login_counts(client):
+    client.get("/")
+    client.get("/quote")
+    signup(client)
+
+    response = client.get("/admin")
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Website Visitors" in text
+    assert "Page Views" in text
+    assert "Successful Logins" in text
+    assert "Top Pages" in text
+    assert "Login Conversion" in text
+    assert "Registered Users" in text
+    assert "Traffic: Last 7 Days" in text
+    assert "Download Analytics" in text
+
+
+def test_admin_can_download_analytics_csv(client):
+    client.get("/")
+    signup(client)
+
+    response = client.get("/admin/analytics.csv")
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/csv"
+    assert "attachment;" in response.headers["Content-Disposition"]
+    assert response.get_data(as_text=True).startswith("event,page,user,created_at")
+
+
 def test_non_admin_cannot_open_admin_panel(client):
     signup(client, username="owner", email="owner@example.com")
     client.get("/logout")
@@ -332,14 +544,10 @@ def test_malformed_google_oauth_config_is_not_enabled(tmp_path):
 
 def test_signup_login_logout_flow(client):
     response = signup(client)
-    assert response.status_code == 200
-    assert "Account created" in response.get_data(as_text=True)
-
-    response = login(client)
     text = response.get_data(as_text=True)
     assert response.status_code == 200
     assert "Dashboard" in text
-    assert "Welcome back" in text
+    assert "Account created" in text
 
     response = client.get("/logout", follow_redirects=True)
     assert response.status_code == 200
@@ -348,6 +556,7 @@ def test_signup_login_logout_flow(client):
 
 def test_duplicate_signup_fails(client):
     signup(client)
+    client.get("/logout")
     response = signup(client)
     assert "Username or email already exists" in response.get_data(as_text=True)
 
@@ -366,6 +575,18 @@ def test_dashboard_requires_login(client):
     assert response.status_code == 200
     assert "Please login first" in text
     assert "Login" in text
+
+
+def test_stale_session_is_sent_to_login(client):
+    with client.session_transaction() as sess:
+        sess["user_id"] = 999999
+
+    response = client.get("/dashboard", follow_redirects=True)
+    text = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Please login first" in text
+    assert "Welcome back" in text
 
 
 def test_profile_update(client):

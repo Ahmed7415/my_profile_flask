@@ -3,6 +3,8 @@ from time import time
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 
 from services.auth_service import login_user, signup_user
+from models.user_model import find_user_by_login
+from models.analytics_model import record_analytics_event
 from services.oauth_service import (
     login_or_create_oauth_user,
     normalize_facebook_profile,
@@ -29,6 +31,16 @@ def _record_failed_login() -> None:
         session["login_attempts"] = 0
 
 
+def _start_user_session(user_id: int, *, permanent: bool) -> None:
+    visitor_id = session.get("visitor_id")
+    session.clear()
+    if visitor_id:
+        session["visitor_id"] = visitor_id
+    session["user_id"] = user_id
+    session.permanent = permanent
+    record_analytics_event("login", visitor_id=visitor_id, user_id=user_id, path=request.path)
+
+
 @auth_bp.route("/signup", methods=["GET", "POST"])
 @guest_only
 def signup():
@@ -39,8 +51,18 @@ def signup():
             request.form.get("password"),
             request.form.get("confirm_password"),
         )
-        flash(msg, "success" if ok else "error")
-        return redirect(url_for("auth.login" if ok else "auth.signup"))
+        if not ok:
+            flash(msg, "error")
+            return redirect(url_for("auth.signup"))
+
+        user = find_user_by_login(request.form.get("email") or request.form.get("username"))
+        if user:
+            _start_user_session(user["id"], permanent=True)
+            flash(msg, "success")
+            return redirect(url_for("user.dashboard"))
+
+        flash(msg, "success")
+        return redirect(url_for("auth.login"))
 
     return render_template("signup.html")
 
@@ -62,9 +84,7 @@ def login():
             flash(msg, "error")
             return redirect(url_for("auth.login"))
 
-        session.clear()
-        session["user_id"] = user["id"]
-        session.permanent = request.form.get("remember") == "on"
+        _start_user_session(user["id"], permanent=request.form.get("remember") == "on")
 
         return redirect(url_for("user.dashboard"))
 
@@ -108,9 +128,7 @@ def oauth_callback(provider):
         flash(msg, "error")
         return redirect(url_for("auth.login"))
 
-    session.clear()
-    session["user_id"] = user["id"]
-    session.permanent = True
+    _start_user_session(user["id"], permanent=True)
     flash(msg, "success")
     return redirect(url_for("user.dashboard"))
 

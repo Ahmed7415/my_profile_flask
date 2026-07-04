@@ -82,6 +82,38 @@ def init_db(database_path: str | None = None):
             """
         )
 
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS analytics_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_type TEXT NOT NULL,
+                visitor_id TEXT,
+                user_id INTEGER,
+                path TEXT NOT NULL DEFAULT '',
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            )
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                project_type TEXT NOT NULL,
+                budget TEXT NOT NULL,
+                timeline TEXT NOT NULL,
+                message TEXT NOT NULL,
+                lead_score INTEGER NOT NULL DEFAULT 50,
+                next_step TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'new',
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+
         quote_columns = {
             row["name"]
             for row in conn.execute("PRAGMA table_info(quote_predictions)").fetchall()

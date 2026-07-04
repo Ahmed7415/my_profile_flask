@@ -10,12 +10,18 @@
       </p>
     </div>
 
-    <div class="dashActions" data-tour-target="actions">
-      <a class="btn btn--ghost" href="{{ url_for('user.profile') }}">Profile</a>
-      {% if current_user.is_admin %}
-        <a class="btn btn--ghost" href="{{ url_for('admin.admin_dashboard') }}">Admin Panel</a>
-      {% endif %}
-      <a class="btn btn--primary1" href="{{ url_for('pages.index') }}#projects">View Projects</a>
+    <div class="dashHeroTools">
+      <div class="dashSystemPill" aria-label="Portal status">
+        <span aria-hidden="true"></span>
+        Client portal online
+      </div>
+      <div class="dashActions" data-tour-target="actions">
+        <a class="btn btn--ghost" href="{{ url_for('user.profile') }}">Profile</a>
+        {% if current_user.is_admin %}
+          <a class="btn btn--ghost" href="{{ url_for('admin.admin_dashboard') }}">Admin Panel</a>
+        {% endif %}
+        <a class="btn btn--primary1" href="{{ url_for('pages.index') }}#projects">View Projects</a>
+      </div>
     </div>
   </div>
 
@@ -135,17 +141,20 @@
         <a class="dashLink" href="{{ url_for('pages.index') }}">
           <span>Home</span>
         </a>
-        <a class="dashLink" href="{{ url_for('pages.about') }}">
-          <span>About</span>
+        <a class="dashLink" href="{{ url_for('pages.projects') }}">
+          <span>Projects</span>
         </a>
-        <a class="dashLink" href="{{ url_for('pages.services') }}">
-          <span>Services</span>
+        <a class="dashLink" href="{{ url_for('pages.pricing') }}">
+          <span>Pricing</span>
+        </a>
+        <a class="dashLink" href="{{ url_for('pages.quote') }}">
+          <span>Quote Builder</span>
+        </a>
+        <a class="dashLink" href="{{ url_for('pages.pages_directory') }}">
+          <span>All Pages</span>
         </a>
         <a class="dashLink" href="{{ url_for('user.profile') }}">
           <span>Profile</span>
-        </a>
-        <a class="dashLink" href="{{ url_for('settings.settings') }}">
-          <span>Settings</span>
         </a>
         {% if current_user.is_admin %}
           <a class="dashLink" href="{{ url_for('admin.admin_dashboard') }}">

@@ -8,14 +8,23 @@ def login_required(fn):
         if "user_id" not in session:
             flash("Please login first.", "warning")
             return redirect(url_for("auth.login"))
+
+        user = find_user_by_id(session["user_id"])
+        if not user:
+            session.clear()
+            flash("Please login first.", "warning")
+            return redirect(url_for("auth.login"))
+
         return fn(*args, **kwargs)
     return wrapper
 
 def guest_only(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        if "user_id" in session:
+        if "user_id" in session and find_user_by_id(session["user_id"]):
             return redirect(url_for("user.dashboard"))
+        if "user_id" in session:
+            session.clear()
         return fn(*args, **kwargs)
     return wrapper
 

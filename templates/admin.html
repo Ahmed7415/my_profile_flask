@@ -32,6 +32,7 @@
     </div>
 
     <div class="dashActions">
+      <a class="btn btn--ghost" href="{{ url_for('admin.analytics_csv') }}">Download Analytics</a>
       <a class="btn btn--ghost" href="{{ url_for('pages.quote') }}">Open Quote Builder</a>
       <a class="btn btn--primary1" href="{{ url_for('user.dashboard') }}">Dashboard</a>
     </div>
@@ -40,11 +41,65 @@
   <div class="dashGrid adminStats">
     <div class="dashCard">
       <div class="dashCard__top">
+        <span class="dashIconBadge">VS</span>
+        <span class="dashLabel muted">Website Visitors</span>
+      </div>
+      <div class="dashValue">{{ analytics.visitors }}</div>
+      <div class="dashHint muted small">{{ analytics.visitors_today }} visitors today</div>
+    </div>
+
+    <div class="dashCard">
+      <div class="dashCard__top">
+        <span class="dashIconBadge">PV</span>
+        <span class="dashLabel muted">Page Views</span>
+      </div>
+      <div class="dashValue">{{ analytics.page_views }}</div>
+      <div class="dashHint muted small">{{ analytics.page_views_today }} views today</div>
+    </div>
+
+    <div class="dashCard">
+      <div class="dashCard__top">
+        <span class="dashIconBadge">IN</span>
+        <span class="dashLabel muted">Successful Logins</span>
+      </div>
+      <div class="dashValue">{{ analytics.logins }}</div>
+      <div class="dashHint muted small">{{ analytics.logins_today }} logins today</div>
+    </div>
+
+    <div class="dashCard">
+      <div class="dashCard__top">
+        <span class="dashIconBadge">CV</span>
+        <span class="dashLabel muted">Login Conversion</span>
+      </div>
+      <div class="dashValue">{{ analytics.conversion_rate }}%</div>
+      <div class="dashHint muted small">Visitors who opened an account session</div>
+    </div>
+
+    <div class="dashCard">
+      <div class="dashCard__top">
+        <span class="dashIconBadge">US</span>
+        <span class="dashLabel muted">Registered Users</span>
+      </div>
+      <div class="dashValue">{{ analytics.registered_users }}</div>
+      <div class="dashHint muted small">Total website accounts</div>
+    </div>
+
+    <div class="dashCard">
+      <div class="dashCard__top">
         <span class="dashIconBadge">LD</span>
         <span class="dashLabel muted">Active Leads</span>
       </div>
       <div class="dashValue">{{ stats.active_leads }}</div>
       <div class="dashHint muted small">{{ stats.saved }} saved to client portals</div>
+    </div>
+
+    <div class="dashCard">
+      <div class="dashCard__top">
+        <span class="dashIconBadge">RQ</span>
+        <span class="dashLabel muted">Project Requests</span>
+      </div>
+      <div class="dashValue">{{ request_stats.total }}</div>
+      <div class="dashHint muted small">{{ request_stats.new_count }} new briefs, best score {{ request_stats.best_score }}/100</div>
     </div>
 
     <div class="dashCard">
@@ -64,6 +119,14 @@
       <div class="dashValue">${{ stats.avg_price_min }} - ${{ stats.avg_price_max }}</div>
       <div class="dashHint muted small">Average estimated client budget</div>
     </div>
+  </div>
+
+  <div class="dashPanel adminTablePanel trafficPanel">
+    <div class="dashPanel__head">
+      <h2 class="dashH2">Traffic: Last 7 Days</h2>
+      <span class="muted small">Daily page views</span>
+    </div>
+    {{ chart_bars(analytics.daily_traffic, "No traffic recorded in the last 7 days.") }}
   </div>
 
   <div class="dashPanel adminTablePanel">
@@ -114,6 +177,49 @@
 
   <div class="dashPanel adminTablePanel">
     <div class="dashPanel__head">
+      <h2 class="dashH2">Project Requests</h2>
+      <span class="muted small">Public briefs submitted from the website</span>
+    </div>
+
+    {% if project_requests %}
+      <div class="tableWrap">
+        <table class="adminTable">
+          <thead>
+            <tr>
+              <th>Visitor</th>
+              <th>Email</th>
+              <th>Type</th>
+              <th>Budget</th>
+              <th>Timeline</th>
+              <th>Score</th>
+              <th>Next Step</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for project_request in project_requests %}
+              <tr>
+                <td>{{ project_request.name }}</td>
+                <td>{{ project_request.email }}</td>
+                <td>{{ project_request.project_type | replace('_', ' ') | title }}</td>
+                <td>{{ project_request.budget | replace('_', ' ') | title }}</td>
+                <td>{{ project_request.timeline | replace('_', ' ') | title }}</td>
+                <td><span class="scorePill">{{ project_request.lead_score }}/100</span></td>
+                <td>{{ project_request.next_step }}</td>
+              </tr>
+              <tr>
+                <td colspan="7"><strong>Brief:</strong> <span class="muted">{{ project_request.message }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="notice">No public project requests yet. Share the Project Request page with a visitor.</div>
+    {% endif %}
+  </div>
+
+  <div class="dashPanel adminTablePanel">
+    <div class="dashPanel__head">
       <h2 class="dashH2">Project Kanban</h2>
       <span class="muted small">Client rooms by status</span>
     </div>
@@ -138,6 +244,14 @@
   </div>
 
   <div class="adminCharts">
+    <div class="dashPanel">
+      <div class="dashPanel__head">
+        <h2 class="dashH2">Top Pages</h2>
+        <span class="muted small">Visitor traffic</span>
+      </div>
+      {{ chart_bars(analytics.top_pages, "No page visits recorded yet.") }}
+    </div>
+
     <div class="dashPanel">
       <div class="dashPanel__head">
         <h2 class="dashH2">Project Types</h2>

@@ -3,11 +3,19 @@
 {% set description = "Build a realistic website project quote for Flask, portfolio, business, dashboard, and login work by Codac with Ahmed." %}
 
 {% block content %}
-<section class="pageTop">
-  <div class="container">
-    <span class="hero-kicker">Instant estimate</span>
-    <h1 class="pageTitle">Project Quote Builder</h1>
-    <p class="pageSub">Choose the project shape and get a machine-learning prediction for price, time, risk, and success chance.</p>
+<section class="pageTop pageTop--quote">
+  <div class="container pageTop__grid">
+    <div>
+      <span class="hero-kicker">Instant estimate</span>
+      <h1 class="pageTitle">Project Quote Builder</h1>
+      <p class="pageSub">Choose the project shape and get a machine-learning prediction for price, time, risk, and success chance.</p>
+    </div>
+
+    <div class="pageStats" aria-label="Quote builder tools">
+      <span><strong>ML</strong> prediction</span>
+      <span><strong>PDF</strong> proposal</span>
+      <span><strong>Audit</strong> score</span>
+    </div>
   </div>
 </section>
 
@@ -191,6 +199,76 @@
       </div>
 
       <p class="muted small">Final price can change after reviewing the full idea.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="section auditSection" id="audit">
+  <div class="container auditLayout">
+    <form class="auditPanel" id="auditForm" data-contact-email="{{ contact_email }}">
+      <div class="quoteGroup__head">
+        <div>
+          <span class="hero-kicker">Website audit</span>
+          <h2>Website Score Audit</h2>
+        </div>
+        <span class="muted small">No extra page</span>
+      </div>
+
+      <div class="auditChecks">
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="mobile" checked>
+          <span>Works well on mobile</span>
+        </label>
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="speed">
+          <span>Loads fast</span>
+        </label>
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="contact" checked>
+          <span>Clear contact buttons</span>
+        </label>
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="screenshots">
+          <span>Real screenshots or demos</span>
+        </label>
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="pricing">
+          <span>Clear pricing or quote flow</span>
+        </label>
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="seo">
+          <span>SEO title and description</span>
+        </label>
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="trust">
+          <span>Trust signals and proof</span>
+        </label>
+        <label class="auditCheck">
+          <input type="checkbox" name="audit" value="dashboard">
+          <span>Login, dashboard, or live demo</span>
+        </label>
+      </div>
+    </form>
+
+    <aside class="auditResult" aria-live="polite">
+      <div class="auditScore">
+        <span id="auditScore">64</span>
+        <small>/100</small>
+      </div>
+      <div>
+        <span class="quoteBadge" id="auditGrade">Grade B</span>
+        <h2 id="auditTitle">Good foundation</h2>
+        <p class="muted" id="auditSummary">Add more proof and performance checks to make it stronger.</p>
+      </div>
+
+      <div class="quoteSummary">
+        <h2>Improve Next</h2>
+        <ul id="auditTips"></ul>
+      </div>
+
+      <a class="btn btn--primary w100" id="auditEmail" target="_blank" rel="noopener noreferrer" href="{{ contact_url }}">
+        Email Ahmed This Audit
+      </a>
     </aside>
   </div>
 </section>

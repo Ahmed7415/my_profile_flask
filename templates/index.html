@@ -1,173 +1,390 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="hero" data-reveal>
+<section class="hero hero--product" data-reveal>
   <div class="hero-left">
-    <div class="hero-brand-card" aria-label="{{ brand_name }} profile">
+    <div class="hero-brand-card hero-brand-card--compact" aria-label="{{ brand_name }} profile">
+      <div class="hero-avatar" aria-hidden="true">A</div>
       <div>
         <span class="hero-kicker">{{ youtube_handle }}</span>
         <h1 class="hero-title">{{ brand_name }}</h1>
-        <p class="hero-brand-copy">Python, Flask, web projects, and coding tutorials.</p>
+        <p class="hero-brand-copy" data-i18n="home.brandCopy">A Flask portfolio built like a real product.</p>
       </div>
-      <div class="hero-avatar" aria-hidden="true">A</div>
     </div>
 
-    <p class="hero-sub">
+    <p class="hero-sub" data-i18n="home.heroSub">
       Ahmed builds Flask apps that feel complete: login systems, dashboards, databases, and automation tools with Python.
     </p>
 
-    <p class="hero-desc">
+    <p class="hero-desc" data-i18n="home.heroDesc">
       This portfolio is built as a real Flask project: modular routes, services, database models, secure sessions,
       CSRF protection, tests, and responsive UI.
     </p>
 
     <div class="hero-buttons">
-      <a href="{{ url_for('pages.projects') }}" class="btn primary">View Projects</a>
+      <a href="{{ url_for('pages.projects') }}" class="btn primary" data-i18n="nav.projects">View Projects</a>
       <a href="{{ github_url }}" class="btn" target="_blank" rel="noopener noreferrer">
         <img class="btn-icon" src="{{ url_for('static', filename='assets/github.svg') }}" alt="">
-        GitHub
+        <span data-i18n="home.github">GitHub</span>
       </a>
       <a href="{{ youtube_url }}" class="btn btn--youtube" target="_blank" rel="noopener noreferrer">
         <img class="btn-icon" src="{{ url_for('static', filename='assets/youtube.svg') }}" alt="">
-        YouTube
+        <span data-i18n="home.youtube">YouTube</span>
       </a>
-      <a href="{{ url_for('auth.signup') }}" class="btn outline">Try Dashboard</a>
+      <a href="{{ url_for('auth.signup') }}" class="btn outline" data-i18n="home.tryDashboard">Try Dashboard</a>
     </div>
 
     <div class="tech">
-      Python | Flask | SQLite | HTML | CSS | JavaScript | Pytest
+      <span data-i18n="home.tech">Python | Flask | SQLite | HTML | CSS | JavaScript | Pytest</span>
     </div>
 
     <div class="hero-proof" aria-label="Project highlights">
       <div class="proof-card">
-        <span class="proof-value">6</span>
-        <span class="proof-label">passing tests</span>
+        <span class="proof-value">39</span>
+        <span class="proof-label" data-i18n="home.regression">regression checks</span>
       </div>
       <div class="proof-card">
-        <span class="proof-value">4</span>
-        <span class="proof-label">modular route groups</span>
+        <span class="proof-value">9</span>
+        <span class="proof-label" data-i18n="home.blueprints">Flask blueprints</span>
       </div>
       <div class="proof-card">
-        <span class="proof-value">100%</span>
-        <span class="proof-label">responsive layout</span>
+        <span class="proof-value">Live</span>
+        <span class="proof-label" data-i18n="home.portalFlow">quote and portal flow</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="hero-console" aria-label="Website command center">
+    <div class="consoleTop">
+      <span class="consoleLight" aria-hidden="true"></span>
+      <strong data-i18n="home.controlCenter">Codac Control Center</strong>
+      <span class="consoleStatus" data-i18n="home.online">Online</span>
+    </div>
+
+    <div class="consoleScreen">
+      <div class="consoleMetric">
+        <span data-i18n="home.auth">Auth</span>
+        <strong data-i18n="home.authText">Google, Facebook, Local</strong>
+      </div>
+      <div class="consoleMetric">
+        <span data-i18n="home.mlQuote">ML Quote</span>
+        <strong data-i18n="home.mlQuoteText">Price, time, risk</strong>
+      </div>
+      <div class="consoleMetric">
+        <span data-i18n="nav.admin">Admin</span>
+        <strong data-i18n="home.adminText">Visitors, logins, leads</strong>
+      </div>
+    </div>
+
+    <div class="consoleGrid">
+      <div>
+        <span class="consoleMiniLabel" data-i18n="home.security">Security</span>
+        <strong data-i18n="home.securityText">CSRF + headers</strong>
+      </div>
+      <div>
+        <span class="consoleMiniLabel" data-i18n="home.portal">Portal</span>
+        <strong data-i18n="home.portalText">Projects + files</strong>
+      </div>
+      <div>
+        <span class="consoleMiniLabel" data-i18n="home.proof">Proof</span>
+        <strong data-i18n="nav.caseStudies">Case studies</strong>
+      </div>
+      <div>
+        <span class="consoleMiniLabel" data-i18n="home.export">Export</span>
+        <strong data-i18n="home.pdf">PDF proposal</strong>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<section class="section livePulse" data-reveal aria-labelledby="livePulseTitle">
+  <div class="livePulse__head">
+    <span class="hero-kicker">Live site pulse</span>
+    <h2 id="livePulseTitle">A website that does useful work.</h2>
+    <p class="section-sub">These numbers come from the local Flask app, so visitors can see the site is not just a static profile.</p>
+  </div>
+
+  <div class="livePulse__grid">
+    <article class="livePulseCard">
+      <span class="livePulseCard__label">Visitors today</span>
+      <strong>{{ analytics.visitors_today }}</strong>
+      <small>{{ analytics.visitors }} total visitors tracked</small>
+    </article>
+    <article class="livePulseCard">
+      <span class="livePulseCard__label">Page views today</span>
+      <strong>{{ analytics.page_views_today }}</strong>
+      <small>{{ analytics.page_views }} total page views</small>
+    </article>
+    <article class="livePulseCard">
+      <span class="livePulseCard__label">Project briefs</span>
+      <strong>{{ request_stats.total }}</strong>
+      <small>{{ request_stats.new_count }} new requests in admin</small>
+    </article>
+    <article class="livePulseCard livePulseCard--clock">
+      <span class="livePulseCard__label">System status</span>
+      <strong id="liveClock">Online</strong>
+      <small>Lead capture, quote builder, and dashboard are active</small>
+    </article>
+  </div>
+</section>
+
+<section class="section visitorPath" data-reveal aria-labelledby="visitorPathTitle">
+  <div class="visitorPath__copy">
+    <span class="hero-kicker">For visitors</span>
+    <h2 id="visitorPathTitle">Start with one useful action.</h2>
+    <p class="section-sub">Instead of only reading the portfolio, visitors can create a brief, estimate a price, or inspect proof.</p>
+  </div>
+  <div class="visitorPath__steps">
+    <a href="{{ url_for('pages.project_request') }}">
+      <span>01</span>
+      <strong>Send a project brief</strong>
+      <small>Creates a real lead in the admin panel.</small>
+    </a>
+    <a href="{{ url_for('pages.blueprint') }}">
+      <span>02</span>
+      <strong>Generate a project blueprint</strong>
+      <small>Turns a rough idea into a build plan.</small>
+    </a>
+    <a href="{{ url_for('pages.quote') }}">
+      <span>03</span>
+      <strong>Estimate price and timeline</strong>
+      <small>Uses the ML quote builder and roadmap.</small>
+    </a>
+  </div>
+</section>
+
+<section class="section powerBand" data-reveal>
+  <div class="powerBand__head">
+    <span class="hero-kicker" data-i18n="home.systemKicker">Built as a system</span>
+    <h2 data-i18n="home.systemTitle">More than a profile page.</h2>
+    <p class="section-sub" data-i18n="home.systemSub">The website now presents Ahmed as someone who can ship real web systems, not only static pages.</p>
+  </div>
+
+  <div class="powerGrid">
+    <article class="powerCard">
+      <span>01</span>
+      <h3 data-i18n="home.clientPortal">Client Portal</h3>
+      <p data-i18n="home.clientPortalText">Signup, login, saved quotes, tracked projects, notifications, and private project rooms.</p>
+    </article>
+    <article class="powerCard">
+      <span>02</span>
+      <h3 data-i18n="home.quoteEngine">ML Quote Engine</h3>
+      <p data-i18n="home.quoteEngineText">Real prediction flow for project cost, delivery time, package level, and launch risk.</p>
+    </article>
+    <article class="powerCard">
+      <span>03</span>
+      <h3 data-i18n="home.adminDesk">Admin Command Desk</h3>
+      <p data-i18n="home.adminDeskText">Visitor analytics, login counts, lead CRM, project status, and saved quote reports.</p>
+    </article>
+  </div>
+</section>
+
+<section class="proofWall" data-reveal>
+  <div class="container proofWall__grid">
+    <article>
+      <span class="hero-kicker" data-i18n="home.projectProof">Project proof</span>
+      <strong>39 tests</strong>
+      <p data-i18n="home.projectProofText">Regression coverage for pages, auth, CSRF, dashboard, quote prediction, PDF export, and admin analytics.</p>
+    </article>
+    <article>
+      <span class="hero-kicker" data-i18n="home.security">Security</span>
+      <strong data-i18n="home.protectedFlow">Protected flow</strong>
+      <p data-i18n="home.protectedFlowText">Hashed passwords, session checks, CSRF tokens, security headers, and OAuth configuration checks.</p>
+    </article>
+    <article>
+      <span class="hero-kicker" data-i18n="home.automation">Automation</span>
+      <strong data-i18n="home.mlEstimate">ML estimate</strong>
+      <p data-i18n="home.mlEstimateText">Quote builder predicts package, price, timeline, risk, and success score using local project data.</p>
+    </article>
+    <article>
+      <span class="hero-kicker" data-i18n="home.clientTools">Client tools</span>
+      <strong data-i18n="home.portalReady">Portal ready</strong>
+      <p data-i18n="home.portalReadyText">Saved quotes, project rooms, milestones, files, messages, notifications, and admin lead tracking.</p>
+    </article>
+  </div>
+</section>
+
+<section class="showcaseVideo" data-reveal>
+  <div class="container showcaseVideo__grid">
+    <div class="showcaseVideo__copy">
+      <span class="hero-kicker">Real product proof</span>
+      <h2>Watch the website working.</h2>
+      <p>
+        This is a real captured walkthrough from the local Flask app: dashboard, quote builder,
+        login flow, admin analytics, mobile layout, and the project helper.
+      </p>
+      <div class="hero-buttons">
+        <a class="btn primary" href="{{ url_for('auth.signup') }}" data-i18n="home.openDashboard">Open Dashboard</a>
+        <a class="btn outline" href="{{ youtube_url }}" target="_blank" rel="noopener noreferrer" data-i18n="home.watchChannel">Watch Channel</a>
+      </div>
+    </div>
+
+    <div class="demoFrame" aria-label="Portfolio website demo video">
+      <div class="demoFrame__chrome">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="demoFrame__screen">
+        <video controls preload="metadata" poster="{{ url_for('static', filename='assets/showcase/dashboard.png') }}">
+          <source src="{{ url_for('static', filename='assets/showcase/site-demo.mp4') }}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
       </div>
     </div>
   </div>
 </section>
 
+<section class="section proofGallery" data-reveal aria-labelledby="proofGalleryTitle">
+  <span class="hero-kicker">Real screenshots</span>
+  <h2 id="proofGalleryTitle">What visitors can actually inspect.</h2>
+  <p class="section-sub">These screenshots are from the working Flask app, so the portfolio shows proof instead of only promises.</p>
+
+  <div class="proofGallery__grid">
+    <article class="proofShot proofShot--wide">
+      <img src="{{ url_for('static', filename='assets/showcase/dashboard.png') }}" alt="Dashboard page with saved quotes, project tracker, and notifications">
+      <div>
+        <strong>Client dashboard</strong>
+        <span>Saved quotes, tracked projects, notifications, and admin access.</span>
+      </div>
+    </article>
+    <article class="proofShot">
+      <img src="{{ url_for('static', filename='assets/showcase/quote-builder.png') }}" alt="Project quote builder with ML prediction">
+      <div>
+        <strong>ML quote builder</strong>
+        <span>Price, timeline, risk, success score, and recommended stack.</span>
+      </div>
+    </article>
+    <article class="proofShot">
+      <img src="{{ url_for('static', filename='assets/showcase/admin-panel.png') }}" alt="Admin analytics panel with website visitors and logins">
+      <div>
+        <strong>Admin analytics</strong>
+        <span>Visitors, page views, logins, leads, and traffic charts.</span>
+      </div>
+    </article>
+    <article class="proofShot">
+      <img src="{{ url_for('static', filename='assets/showcase/mobile-home.png') }}" alt="Mobile version of the Codac with Ahmed homepage">
+      <div>
+        <strong>Mobile ready</strong>
+        <span>The public site still works on small phone screens.</span>
+      </div>
+    </article>
+  </div>
+</section>
+
 <section class="section" data-reveal>
-  <h2>What I Build</h2>
-  <p class="section-sub">Small projects, finished properly: UI, backend, validation, database, and tests.</p>
+  <h2 data-i18n="home.whatBuild">What I Build</h2>
+  <p class="section-sub" data-i18n="home.whatBuildSub">Small projects, finished properly: UI, backend, validation, database, and tests.</p>
 
   <div class="grid-3">
     <div class="card">
-      <h3>Flask Web Apps</h3>
-      <p>Multi-page apps with clean routes, templates, protected pages, forms, and reusable service logic.</p>
+      <h3 data-i18n="home.flaskApps">Flask Web Apps</h3>
+      <p data-i18n="home.flaskAppsText">Multi-page apps with clean routes, templates, protected pages, forms, and reusable service logic.</p>
     </div>
 
     <div class="card">
-      <h3>Auth & Dashboards</h3>
-      <p>Signup, login, hashed passwords, sessions, account pages, settings, and user-friendly dashboard flows.</p>
+      <h3 data-i18n="home.authDash">Auth & Dashboards</h3>
+      <p data-i18n="home.authDashText">Signup, login, hashed passwords, sessions, account pages, settings, and user-friendly dashboard flows.</p>
     </div>
 
     <div class="card">
-      <h3>Automation Tools</h3>
-      <p>Python scripts and small utilities for repetitive tasks, data cleanup, reports, and workflow shortcuts.</p>
+      <h3 data-i18n="home.automationTools">Automation Tools</h3>
+      <p data-i18n="home.automationToolsText">Python scripts and small utilities for repetitive tasks, data cleanup, reports, and workflow shortcuts.</p>
     </div>
   </div>
 </section>
 
 <section class="section" id="projects" data-reveal>
-  <h2>Featured Work</h2>
-  <p class="section-sub">Three focused projects that show frontend polish plus backend thinking.</p>
+  <h2 data-i18n="home.featuredWork">Featured Work</h2>
+  <p class="section-sub" data-i18n="home.featuredWorkSub">Three focused projects that show frontend polish plus backend thinking.</p>
 
   <div class="grid-3">
     <article class="project-card">
-      <div class="project-media">
-        <img src="{{ url_for('static', filename='assets/preview.png') }}" alt="">
+      <div class="project-media project-media--screenshot">
+        <img src="{{ url_for('static', filename='assets/showcase/dashboard.png') }}" alt="Dashboard screenshot">
       </div>
-      <h3>Portfolio Auth System</h3>
-      <p>Flask account system with SQLite users, hashed passwords, CSRF tokens, dashboard, profile, and tests.</p>
+      <h3 data-i18n="home.projectAuth">Portfolio Auth System</h3>
+      <p data-i18n="home.projectAuthText">Flask account system with SQLite users, hashed passwords, CSRF tokens, dashboard, profile, and tests.</p>
       <div class="project-actions">
-        <a href="{{ url_for('pages.projects') }}" class="btn small">Case Study</a>
+        <a href="{{ url_for('pages.projects') }}" class="btn small" data-i18n="home.caseStudy">Case Study</a>
       </div>
     </article>
 
     <article class="project-card">
-      <div class="project-media">
-        <img src="{{ url_for('static', filename='assets/home.png') }}" alt="">
+      <div class="project-media project-media--screenshot">
+        <img src="{{ url_for('static', filename='assets/showcase/quote-builder.png') }}" alt="Quote builder screenshot">
       </div>
-      <h3>Restaurant Ordering App</h3>
-      <p>Menu, cart, order summary, and admin-ready structure for a restaurant workflow built with Flask.</p>
+      <h3>Project Quote Builder</h3>
+      <p>Interactive estimator with ML-style prediction, PDF proposal, website audit, roadmap, and saved quote flow.</p>
       <div class="project-actions">
-        <a href="{{ url_for('pages.projects') }}" class="btn small">Case Study</a>
+        <a href="{{ url_for('pages.projects') }}" class="btn small" data-i18n="home.caseStudy">Case Study</a>
       </div>
     </article>
 
     <article class="project-card">
-      <div class="project-media">
-        <img src="{{ url_for('static', filename='assets/code.png') }}" alt="">
+      <div class="project-media project-media--screenshot">
+        <img src="{{ url_for('static', filename='assets/showcase/admin-panel.png') }}" alt="Admin panel screenshot">
       </div>
-      <h3>Python Automation Kit</h3>
-      <p>Command-line tools for file cleanup, Excel-style reports, and repeatable productivity tasks.</p>
+      <h3>Admin Analytics Panel</h3>
+      <p>Website visitors, page views, login conversion, active leads, request tracking, and exportable analytics.</p>
       <div class="project-actions">
-        <a href="{{ url_for('pages.projects') }}" class="btn small">Case Study</a>
+        <a href="{{ url_for('pages.projects') }}" class="btn small" data-i18n="home.caseStudy">Case Study</a>
       </div>
     </article>
   </div>
 </section>
 
 <section class="section" data-reveal>
-  <h2>How I Work</h2>
+  <h2 data-i18n="home.howWork">How I Work</h2>
   <div class="grid-2">
     <div class="card">
-      <h3>Build Small, Finish Strong</h3>
-      <p>I focus on complete features: routes, validation, UI states, database behavior, and tests.</p>
+      <h3 data-i18n="home.finishStrong">Build Small, Finish Strong</h3>
+      <p data-i18n="home.finishStrongText">I focus on complete features: routes, validation, UI states, database behavior, and tests.</p>
     </div>
 
     <div class="card">
-      <h3>Learn in Public</h3>
-      <p>Every project becomes a better version of the last one: cleaner structure, clearer UI, and safer code.</p>
+      <h3 data-i18n="home.learnPublic">Learn in Public</h3>
+      <p data-i18n="home.learnPublicText">Every project becomes a better version of the last one: cleaner structure, clearer UI, and safer code.</p>
     </div>
   </div>
 </section>
 
 <section class="section" data-reveal>
-  <h2>FAQ</h2>
+  <h2 data-i18n="home.faq">FAQ</h2>
 
   <details>
-    <summary>What is your strongest skill right now?</summary>
-    <p>Python and Flask backend development, especially authentication, routes, database-backed pages, and practical tools.</p>
+    <summary data-i18n="home.faqStrongQ">What is your strongest skill right now?</summary>
+    <p data-i18n="home.faqStrongA">Python and Flask backend development, especially authentication, routes, database-backed pages, and practical tools.</p>
   </details>
 
   <details>
-    <summary>What are you improving next?</summary>
-    <p>Real deployments, stronger project screenshots, CI, PostgreSQL, and deeper frontend polish.</p>
+    <summary data-i18n="home.faqNextQ">What are you improving next?</summary>
+    <p data-i18n="home.faqNextA">Real deployments, stronger project screenshots, CI, PostgreSQL, and deeper frontend polish.</p>
   </details>
 
   <details>
-    <summary>Can this portfolio be deployed?</summary>
-    <p>Yes. It includes production notes, environment-based secrets, tests, and a WSGI server option for Windows.</p>
+    <summary data-i18n="home.faqDeployQ">Can this portfolio be deployed?</summary>
+    <p data-i18n="home.faqDeployA">Yes. It includes production notes, environment-based secrets, tests, and a WSGI server option for Windows.</p>
   </details>
 </section>
 
 <section class="section" id="contact" data-reveal>
   <div class="contact-panel">
     <div>
-      <h2>Ready to build the next project.</h2>
-      <p class="muted">Send a message, review the code, or open the dashboard demo to see the app flow.</p>
+      <h2 data-i18n="home.readyTitle">Ready to build the next project.</h2>
+      <p class="muted" data-i18n="home.readyText">Send a message, review the code, or open the dashboard demo to see the app flow.</p>
     </div>
     <div class="contact-actions">
-      <a class="btn primary" href="{{ contact_url }}" target="_blank" rel="noopener noreferrer">Email Ahmed</a>
+      <a class="btn primary" href="{{ contact_url }}" target="_blank" rel="noopener noreferrer" data-i18n="nav.email">Email Ahmed</a>
       <a class="btn" href="{{ github_url }}" target="_blank" rel="noopener noreferrer">
         <img class="btn-icon" src="{{ url_for('static', filename='assets/github.svg') }}" alt="">
-        GitHub
+        <span data-i18n="home.github">GitHub</span>
       </a>
       <a class="btn btn--youtube" href="{{ youtube_url }}" target="_blank" rel="noopener noreferrer">
         <img class="btn-icon" src="{{ url_for('static', filename='assets/youtube.svg') }}" alt="">
         {{ brand_name }}
       </a>
-      <a class="btn outline" href="{{ url_for('auth.signup') }}">Try Demo</a>
+      <a class="btn" href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a class="btn" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">WhatsApp {{ phone_display }}</a>
+      <a class="btn outline" href="{{ url_for('pages.project_request') }}" data-i18n="nav.request">Project Request</a>
     </div>
   </div>
 </section>

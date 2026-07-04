@@ -1,5 +1,9 @@
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+import csv
+from io import StringIO
 
+from flask import Blueprint, Response, flash, redirect, render_template, request, session, url_for
+
+from models.analytics_model import analytics_summary, list_analytics_events
 from models.quote_model import (
     add_project_message,
     ai_reply_for_lead,
@@ -10,6 +14,7 @@ from models.quote_model import (
     project_room_data,
     quote_prediction_stats,
 )
+from models.request_model import list_project_requests, project_request_stats
 from utils.decorators import admin_required
 
 
@@ -20,17 +25,45 @@ admin_bp = Blueprint("admin", __name__)
 @admin_required
 def admin_dashboard():
     stats = quote_prediction_stats()
+    analytics = analytics_summary()
     recent_quotes = list_recent_quote_predictions()
     leads = list_admin_leads()
     projects = list_all_client_projects()
+    project_requests = list_project_requests()
+    request_stats = project_request_stats()
     ai_replies = {lead["id"]: ai_reply_for_lead(lead) for lead in leads}
     return render_template(
         "admin.html",
         stats=stats,
+        analytics=analytics,
         recent_quotes=recent_quotes,
         leads=leads,
         projects=projects,
+        project_requests=project_requests,
+        request_stats=request_stats,
         ai_replies=ai_replies,
+    )
+
+
+@admin_bp.get("/admin/analytics.csv")
+@admin_required
+def analytics_csv():
+    output = StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["event", "page", "user", "created_at"])
+    for event in list_analytics_events():
+        writer.writerow(
+            [
+                event["event_type"],
+                event["path"],
+                event["username"] or "Visitor",
+                event["created_at"],
+            ]
+        )
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=codac-analytics.csv"},
     )
 
 

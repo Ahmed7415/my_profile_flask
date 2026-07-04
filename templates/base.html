@@ -40,44 +40,58 @@
     </a>
 
     <nav class="nav" id="nav">
-      <a class="nav__link" href="{{ url_for('pages.index') }}">Home</a>
-      <a class="nav__link" href="{{ url_for('pages.about') }}">About</a>
-      <a class="nav__link" href="{{ url_for('pages.services') }}">Services</a>
-      <a class="nav__link" href="{{ url_for('pages.pricing') }}">Pricing</a>
-      <a class="nav__link" href="{{ url_for('pages.quote') }}">Quote</a>
-      <a class="nav__link" href="{{ url_for('pages.projects') }}">Projects</a>
-      <a class="nav__link" href="{{ url_for('pages.case_studies') }}">Cases</a>
-      {% if current_user %}
-        <a class="nav__link" href="{{ url_for('user.dashboard') }}">Dashboard</a>
-        {% if current_user.is_admin %}
-          <a class="nav__link" href="{{ url_for('admin.admin_dashboard') }}">Admin</a>
-        {% endif %}
-      {% endif %}
+      <a class="nav__link {{ 'is-active' if request.endpoint == 'pages.index' else '' }}" href="{{ url_for('pages.index') }}" data-i18n="nav.home">Home</a>
+      <a class="nav__link {{ 'is-active' if request.endpoint == 'pages.about' else '' }}" href="{{ url_for('pages.about') }}" data-i18n="nav.about">About</a>
+      <a class="nav__link {{ 'is-active' if request.endpoint == 'pages.pricing' else '' }}" href="{{ url_for('pages.pricing') }}" data-i18n="nav.pricing">Pricing</a>
+      <a class="nav__link {{ 'is-active' if request.endpoint == 'pages.quote' else '' }}" href="{{ url_for('pages.quote') }}" data-i18n="nav.quote">Quote</a>
+      <a class="nav__link {{ 'is-active' if request.endpoint == 'pages.projects' else '' }}" href="{{ url_for('pages.projects') }}" data-i18n="nav.projects">Projects</a>
     </nav>
 
     <div class="header__actions">
       <button class="btn btn--ghost themeToggle" id="themeToggle" type="button" aria-label="Toggle theme">
-        <span class="themeToggle__sun">Light</span>
-        <span class="themeToggle__moon">Dark</span>
+        <span class="themeToggle__sun" data-i18n="theme.light">Light</span>
+        <span class="themeToggle__moon" data-i18n="theme.dark">Dark</span>
       </button>
+
+      <div class="languageSwitch" aria-label="Language">
+        <button type="button" data-lang-option="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-option="ar" aria-pressed="false">AR</button>
+        <button type="button" data-lang-option="fr" aria-pressed="false">FR</button>
+      </div>
+
+      <button class="iconBtn commandBtn" id="commandBtn" type="button" aria-label="Search website" aria-haspopup="dialog" aria-expanded="false">
+        <img src="{{ url_for('static', filename='assets/search.png') }}" alt="">
+      </button>
+
+      <div class="dropWrap">
+        <button class="iconBtn" id="dotsBtn" type="button" aria-label="More" aria-expanded="false">
+          <img src="{{ url_for('static', filename='assets/menu-dots-vertical.png') }}" alt="More">
+        </button>
+        <div class="dropdown" id="dotsMenu" aria-hidden="true">
+          <div class="ddHeader">
+            <div class="ddName" data-i18n="menu.pages">Pages</div>
+            <div class="ddEmail" data-i18n="menu.organized">Organized website links</div>
+          </div>
+          <a class="ddItem" href="{{ url_for('pages.pages_directory') }}" data-i18n="nav.allPages">All Pages</a>
+          <a class="ddItem" href="{{ url_for('pages.blueprint') }}">Blueprint Studio</a>
+          <a class="ddItem" href="{{ url_for('pages.project_request') }}" data-i18n="nav.request">Project Request</a>
+          <a class="ddItem" href="{{ url_for('pages.testimonials') }}" data-i18n="nav.testimonials">Testimonials</a>
+          <a class="ddItem" href="{{ url_for('pages.case_studies') }}" data-i18n="nav.caseStudies">Case Studies</a>
+          <a class="ddItem" href="{{ contact_url }}" target="_blank" rel="noopener noreferrer" data-i18n="nav.email">Email Ahmed</a>
+          {% if current_user %}
+            <div class="ddDivider"></div>
+            <a class="ddItem" href="{{ url_for('user.profile') }}" data-i18n="nav.profile">Profile</a>
+            <a class="ddItem" href="{{ url_for('settings.settings') }}" data-i18n="nav.settings">Settings</a>
+            {% if current_user.is_admin %}
+              <a class="ddItem" href="{{ url_for('admin.admin_dashboard') }}" data-i18n="nav.admin">Admin</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
 
       {% if current_user %}
         <div class="dropWrap">
-          <button class="iconBtn" id="dotsBtn" type="button" aria-label="More">
-            <img src="{{ url_for('static', filename='assets/menu-dots-vertical.png') }}" alt="More">
-          </button>
-          <div class="dropdown" id="dotsMenu" aria-hidden="true">
-            <a class="ddItem" href="{{ url_for('user.profile') }}">Profile</a>
-            <a class="ddItem" href="{{ url_for('settings.settings') }}">Settings</a>
-            {% if current_user.is_admin %}
-              <a class="ddItem" href="{{ url_for('admin.admin_dashboard') }}">Admin</a>
-            {% endif %}
-            <a class="ddItem" href="{{ url_for('blog') }}">Blog</a>
-          </div>
-        </div>
-
-        <div class="dropWrap">
-          <button class="avatarBtn" id="avatarBtn" type="button" aria-label="Account">
+          <button class="avatarBtn" id="avatarBtn" type="button" aria-label="Account" aria-expanded="false">
             <span class="avatarLetter">{{ avatar_letter }}</span>
           </button>
           <div class="dropdown" id="avatarMenu" aria-hidden="true">
@@ -85,16 +99,16 @@
               <div class="ddName">{{ current_user.username }}</div>
               <div class="ddEmail">{{ current_user.email }}</div>
             </div>
-            <a class="ddItem" href="{{ url_for('user.profile') }}">Profile</a>
+            <a class="ddItem" href="{{ url_for('user.profile') }}" data-i18n="nav.profile">Profile</a>
             {% if current_user.is_admin %}
-              <a class="ddItem" href="{{ url_for('admin.admin_dashboard') }}">Admin</a>
+              <a class="ddItem" href="{{ url_for('admin.admin_dashboard') }}" data-i18n="nav.admin">Admin</a>
             {% endif %}
-            <a class="ddItem" href="{{ url_for('auth.logout') }}">Logout</a>
+            <a class="ddItem" href="{{ url_for('auth.logout') }}" data-i18n="nav.logout">Logout</a>
           </div>
         </div>
       {% else %}
-        <a class="btn btn--ghost" href="{{ url_for('auth.login') }}">Login</a>
-        <a class="btn btn--primary1" href="{{ url_for('auth.signup') }}">Sign up</a>
+        <a class="btn btn--ghost" href="{{ url_for('auth.login') }}" data-i18n="nav.login">Login</a>
+        <a class="btn btn--primary1" href="{{ url_for('auth.signup') }}" data-i18n="nav.signup">Sign up</a>
       {% endif %}
 
       <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false">
@@ -106,38 +120,143 @@
   <div class="mobileMenu" id="mobileMenu" aria-hidden="true">
     <div class="mobileMenu__panel">
       <div class="mobileMenu__top">
-        <span class="mobileMenu__title">Pages</span>
+        <span class="mobileMenu__title" data-i18n="menu.pages">Pages</span>
         <button class="mobileClose" id="closeMenu" type="button" aria-label="Close">x</button>
       </div>
 
       <div class="mobileMenu__links">
-        <a href="{{ url_for('pages.index') }}">Home</a>
-        <a href="{{ url_for('pages.about') }}">About</a>
-        <a href="{{ url_for('pages.services') }}">Services</a>
-        <a href="{{ url_for('pages.pricing') }}">Pricing</a>
-        <a href="{{ url_for('pages.quote') }}">Quote</a>
-        <a href="{{ url_for('pages.projects') }}">Projects</a>
-        <a href="{{ url_for('pages.case_studies') }}">Cases</a>
+        <a href="{{ url_for('pages.index') }}" data-i18n="nav.home">Home</a>
+        <a href="{{ url_for('pages.about') }}" data-i18n="nav.about">About</a>
+        <a href="{{ url_for('pages.pricing') }}" data-i18n="nav.pricing">Pricing</a>
+        <a href="{{ url_for('pages.quote') }}" data-i18n="nav.quote">Quote</a>
+        <a href="{{ url_for('pages.projects') }}" data-i18n="nav.projects">Projects</a>
 
         {% if current_user %}
-          <a href="{{ url_for('user.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('user.dashboard') }}" data-i18n="nav.dashboard">Dashboard</a>
           {% if current_user.is_admin %}
-            <a href="{{ url_for('admin.admin_dashboard') }}">Admin</a>
+            <a href="{{ url_for('admin.admin_dashboard') }}" data-i18n="nav.admin">Admin</a>
           {% endif %}
-          <a href="{{ url_for('user.profile') }}">Profile</a>
-          <a href="{{ url_for('settings.settings') }}">Settings</a>
-          <a href="{{ url_for('auth.logout') }}">Logout</a>
+          <a href="{{ url_for('user.profile') }}" data-i18n="nav.profile">Profile</a>
+          <a href="{{ url_for('settings.settings') }}" data-i18n="nav.settings">Settings</a>
+          <a href="{{ url_for('auth.logout') }}" data-i18n="nav.logout">Logout</a>
         {% else %}
-          <a href="{{ url_for('auth.login') }}">Login</a>
-          <a href="{{ url_for('auth.signup') }}">Sign up</a>
+          <a href="{{ url_for('auth.login') }}" data-i18n="nav.login">Login</a>
+          <a href="{{ url_for('auth.signup') }}" data-i18n="nav.signup">Sign up</a>
         {% endif %}
       </div>
     </div>
   </div>
 </header>
 
+<div class="commandPalette" id="commandPalette" aria-hidden="true">
+  <div class="commandPalette__shade" data-command-close></div>
+  <section class="commandPalette__panel" role="dialog" aria-modal="true" aria-labelledby="commandTitle">
+    <div class="commandPalette__top">
+      <div>
+        <span class="hero-kicker" data-i18n="command.kicker">Quick navigation</span>
+        <h2 id="commandTitle" data-i18n="command.title">Where do you want to go?</h2>
+      </div>
+      <button class="mobileClose" type="button" data-command-close aria-label="Close">x</button>
+    </div>
+    <label class="commandSearch" for="commandInput">
+      <img src="{{ url_for('static', filename='assets/search.png') }}" alt="">
+      <input id="commandInput" type="search" placeholder="Search pages and actions" autocomplete="off" data-i18n-placeholder="command.placeholder">
+    </label>
+    <div class="commandResults" id="commandResults">
+      <div class="commandGroupLabel">Main pages</div>
+      <a class="commandItem" href="{{ url_for('pages.index') }}" data-command-keywords="home portfolio start">
+        <span class="commandItem__mark">01</span><span><strong data-i18n="nav.home">Home</strong><small data-i18n="command.home">Portfolio overview</small></span>
+      </a>
+      <a class="commandItem" href="{{ url_for('pages.about') }}" data-command-keywords="about ahmed skills services">
+        <span class="commandItem__mark">02</span><span><strong data-i18n="command.about">About Ahmed</strong><small data-i18n="command.aboutSmall">Skills and goals</small></span>
+      </a>
+      <a class="commandItem" href="{{ url_for('pages.pricing') }}" data-command-keywords="pricing packages cost plans">
+        <span class="commandItem__mark">03</span><span><strong data-i18n="nav.pricing">Pricing</strong><small data-i18n="command.pricing">Compare starting packages</small></span>
+      </a>
+      <a class="commandItem" href="{{ url_for('pages.quote') }}" data-command-keywords="quote estimate price machine learning audit">
+        <span class="commandItem__mark">04</span><span><strong data-i18n="home.quoteEngine">Quote Builder</strong><small data-i18n="command.quote">Estimate a project</small></span>
+      </a>
+      <a class="commandItem" href="{{ url_for('pages.projects') }}" data-command-keywords="projects work portfolio case studies">
+        <span class="commandItem__mark">05</span><span><strong data-i18n="nav.projects">Projects</strong><small data-i18n="command.projects">Selected development work</small></span>
+      </a>
+      <a class="commandItem" href="{{ url_for('pages.pages_directory') }}" data-command-keywords="all pages directory sitemap navigation">
+        <span class="commandItem__mark">06</span><span><strong data-i18n="nav.allPages">All Pages</strong><small data-i18n="command.allPages">Complete website directory</small></span>
+      </a>
+      <div class="commandGroupLabel">Proof and details</div>
+      <a class="commandItem" href="{{ url_for('pages.testimonials') }}" data-command-keywords="testimonials reviews proof feedback">
+        <span class="commandItem__mark">07</span><span><strong data-i18n="nav.testimonials">Testimonials</strong><small>Visitor proof and feedback</small></span>
+      </a>
+      <a class="commandItem" href="{{ url_for('pages.case_studies') }}" data-command-keywords="case studies results examples portfolio proof">
+        <span class="commandItem__mark">08</span><span><strong data-i18n="nav.caseStudies">Case Studies</strong><small>Project stories and results</small></span>
+      </a>
+      <div class="commandGroupLabel">Power tools</div>
+      <a class="commandItem" href="{{ url_for('pages.project_request') }}" data-command-keywords="request brief project lead contact">
+        <span class="commandItem__mark">09</span><span><strong data-i18n="nav.request">Project Request</strong><small data-i18n="command.request">Send a useful project brief</small></span>
+      </a>
+      <a class="commandItem" href="{{ url_for('pages.blueprint') }}" data-command-keywords="blueprint studio plan roadmap features stack launch">
+        <span class="commandItem__mark">10</span><span><strong>Blueprint Studio</strong><small>Turn an idea into a build plan</small></span>
+      </a>
+      {% if current_user %}
+        <div class="commandGroupLabel">Account</div>
+        <a class="commandItem" href="{{ url_for('user.dashboard') }}" data-command-keywords="dashboard account portal quotes">
+          <span class="commandItem__mark">AC</span><span><strong>Dashboard</strong><small>Your client portal</small></span>
+        </a>
+        <a class="commandItem" href="{{ url_for('user.profile') }}" data-command-keywords="profile account password username">
+          <span class="commandItem__mark">PR</span><span><strong>Profile</strong><small>Account details</small></span>
+        </a>
+        <a class="commandItem" href="{{ url_for('settings.settings') }}" data-command-keywords="settings theme preferences account">
+          <span class="commandItem__mark">ST</span><span><strong>Settings</strong><small>Theme and account preferences</small></span>
+        </a>
+        {% if current_user.is_admin %}
+          <a class="commandItem" href="{{ url_for('admin.admin_dashboard') }}" data-command-keywords="admin analytics leads visitors logins">
+            <span class="commandItem__mark">AD</span><span><strong>Admin</strong><small>Analytics and project management</small></span>
+          </a>
+        {% endif %}
+      {% else %}
+        <div class="commandGroupLabel">Account</div>
+        <a class="commandItem" href="{{ url_for('auth.login') }}" data-command-keywords="login sign in account">
+          <span class="commandItem__mark">IN</span><span><strong>Login</strong><small>Open your account</small></span>
+        </a>
+        <a class="commandItem" href="{{ url_for('auth.signup') }}" data-command-keywords="signup sign up register create account">
+          <span class="commandItem__mark">UP</span><span><strong>Sign up</strong><small>Create a client account</small></span>
+        </a>
+      {% endif %}
+      <div class="commandGroupLabel">Contact</div>
+      <a class="commandItem" href="{{ contact_url }}" target="_blank" rel="noopener noreferrer" data-command-keywords="email contact message ahmed">
+        <span class="commandItem__mark">@</span><span><strong>Email Ahmed</strong><small>Send a direct message</small></span>
+      </a>
+      <a class="commandItem" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" data-command-keywords="whatsapp phone mobile call contact">
+        <span class="commandItem__mark">WA</span><span><strong>WhatsApp</strong><small>{{ phone_display }}</small></span>
+      </a>
+      <a class="commandItem" href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" data-command-keywords="facebook social profile contact">
+        <span class="commandItem__mark">FB</span><span><strong>Facebook</strong><small>Open Ahmed's profile</small></span>
+      </a>
+      <a class="commandItem" href="{{ github_url }}" target="_blank" rel="noopener noreferrer" data-command-keywords="github code repository source">
+        <span class="commandItem__mark">GH</span><span><strong>GitHub</strong><small>Open the code profile</small></span>
+      </a>
+      <a class="commandItem" href="{{ youtube_url }}" target="_blank" rel="noopener noreferrer" data-command-keywords="youtube channel codac ahmed video">
+        <span class="commandItem__mark">YT</span><span><strong>Codac with Ahmed</strong><small>Open the YouTube channel</small></span>
+      </a>
+    </div>
+    <p class="commandEmpty" id="commandEmpty" hidden>No matching page found.</p>
+  </section>
+</div>
+
 <main class="main">
   <div class="container">
+    {% if breadcrumbs %}
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        {% for crumb in breadcrumbs %}
+          {% if loop.last %}
+            <span aria-current="page">{{ crumb.label }}</span>
+          {% else %}
+            <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+            <span aria-hidden="true">/</span>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="flashWrap">
@@ -159,30 +278,36 @@
         <span class="brand__dot" aria-hidden="true"></span>
         <strong>{{ brand_name }}</strong>
       </div>
-      <p class="muted">Personal portfolio website for Flask, backend, and automation work.</p>
+      <p class="muted" data-i18n="footer.description">Personal portfolio website for Flask, backend, and automation work.</p>
     </div>
 
     <div class="footer__col">
-      <strong class="footer__title">Links</strong>
+      <strong class="footer__title" data-i18n="footer.links">Links</strong>
       <div class="footer__links">
-        <a href="{{ url_for('pages.index') }}">Home</a>
-        <a href="{{ url_for('pages.about') }}">About</a>
-        <a href="{{ url_for('pages.services') }}">Services</a>
-        <a href="{{ url_for('pages.pricing') }}">Pricing</a>
-        <a href="{{ url_for('pages.quote') }}">Quote</a>
-        <a href="{{ url_for('pages.projects') }}">Projects</a>
-        <a href="{{ url_for('pages.testimonials') }}">Testimonials</a>
+        <a href="{{ url_for('pages.index') }}" data-i18n="nav.home">Home</a>
+        <a href="{{ url_for('pages.about') }}" data-i18n="nav.about">About</a>
+        <a href="{{ url_for('pages.pricing') }}" data-i18n="nav.pricing">Pricing</a>
+        <a href="{{ url_for('pages.quote') }}" data-i18n="nav.quote">Quote</a>
+        <a href="{{ url_for('pages.projects') }}" data-i18n="nav.projects">Projects</a>
+        <a href="{{ url_for('pages.project_request') }}" data-i18n="nav.request">Project Request</a>
+        <a href="{{ url_for('pages.pages_directory') }}" data-i18n="nav.allPages">All Pages</a>
       </div>
     </div>
 
     <div class="footer__col">
-      <strong class="footer__title">Contact</strong>
+      <strong class="footer__title" data-i18n="footer.contact">Contact</strong>
       <div class="footer__social">
         <a class="socialBtn socialBtn--github" href="{{ github_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ brand_name }} on GitHub">
           <img src="{{ url_for('static', filename='assets/github.svg') }}" alt="">
         </a>
         <a class="socialBtn socialBtn--youtube" href="{{ youtube_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ brand_name }} on YouTube">
           <img src="{{ url_for('static', filename='assets/youtube.svg') }}" alt="">
+        </a>
+        <a class="socialBtn socialBtn--facebook" href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ brand_name }} on Facebook">
+          <img src="{{ url_for('static', filename='assets/facebook.png') }}" alt="">
+        </a>
+        <a class="socialBtn socialBtn--whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="Message Ahmed on WhatsApp">
+          <span aria-hidden="true">WA</span>
         </a>
         <a class="socialBtn" href="{{ contact_url }}" target="_blank" rel="noopener noreferrer" aria-label="Email Ahmed">
           <img src="{{ url_for('static', filename='assets/search.png') }}" alt="Email">
@@ -196,8 +321,32 @@
   </div>
 </footer>
 
-<button class="toTop" id="toTop" type="button" aria-label="Back to top">↑</button>
+<aside class="askHelper" id="askHelper" aria-label="Quick help">
+  <button class="askHelper__button" id="askHelperToggle" type="button" aria-expanded="false" aria-controls="askHelperPanel">
+    <span class="askHelper__icon" aria-hidden="true">?</span>
+    <span>
+      <strong data-i18n="ask.title">Ask Ahmed</strong>
+      <small data-i18n="ask.subtitle">Project help</small>
+    </span>
+  </button>
+  <div class="askHelper__panel" id="askHelperPanel" hidden>
+    <button class="askHelper__close" id="askHelperClose" type="button" aria-label="Close help" title="Close" data-ask-helper-close>&times;</button>
+    <form class="askHelper__form" id="askHelperForm" data-contact-email="{{ contact_email }}">
+      <label for="askHelperMessage" data-i18n="ask.message">Message</label>
+      <textarea id="askHelperMessage" name="message" rows="4" maxlength="700" placeholder="Write your project question..." data-i18n-placeholder="ask.placeholder" required></textarea>
+      <button class="btn btn--primary w100" type="submit" data-i18n="ask.send">Send Message</button>
+      <p class="askHelper__status" id="askHelperStatus" aria-live="polite"></p>
+    </form>
+    <div class="askHelper__links">
+      <a href="{{ url_for('pages.project_request') }}" data-i18n="ask.request">Send brief</a>
+      <a href="{{ url_for('pages.quote') }}" data-i18n="ask.quote">Build a quote</a>
+      <a href="{{ url_for('pages.projects') }}" data-i18n="ask.projects">View projects</a>
+    </div>
+  </div>
+</aside>
 
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+<button class="toTop" id="toTop" type="button" aria-label="Back to top">&uarr;</button>
+
+<script src="{{ url_for('static', filename='script.js') }}?v=blueprint-studio-1"></script>
 </body>
 </html>

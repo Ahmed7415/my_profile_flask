@@ -11,6 +11,7 @@ from flask import Flask, Response, abort, flash, jsonify, redirect, render_templ
 load_dotenv(os.path.join(os.path.dirname(__file__), ".env"), override=True)
 
 from config import settings
+from models.analytics_model import record_analytics_event
 from models.db import init_db
 from models.user_model import find_user_by_id
 from routes.admin_routes import admin_bp
@@ -86,6 +87,34 @@ def _install_template_context(app: Flask) -> None:
             }
         )
 
+        page_labels = {
+            "pages.about": "About",
+            "pages.pages_directory": "All Pages",
+            "pages.pricing": "Pricing",
+            "pages.project_request": "Project Request",
+            "pages.blueprint": "Blueprint Studio",
+            "pages.quote": "Quote",
+            "pages.projects": "Projects",
+            "pages.testimonials": "Testimonials",
+            "pages.case_studies": "Case Studies",
+            "pages.case_study_detail": "Case Study",
+            "auth.login": "Login",
+            "auth.signup": "Sign up",
+            "user.dashboard": "Dashboard",
+            "user.profile": "Profile",
+            "user.project_room": "Project Room",
+            "settings.settings": "Settings",
+            "admin.admin_dashboard": "Admin",
+            "admin.admin_project_room": "Project Room",
+        }
+        current_label = page_labels.get(request.endpoint)
+        breadcrumbs = []
+        if request.endpoint and request.endpoint != "pages.index" and current_label:
+            breadcrumbs = [
+                {"label": "Home", "url": url_for("pages.index")},
+                {"label": current_label, "url": request.path},
+            ]
+
         return {
             "current_user": user,
             "avatar_letter": (user["username"][:1].lower() if user else None),
@@ -95,8 +124,12 @@ def _install_template_context(app: Flask) -> None:
             "youtube_handle": app.config["YOUTUBE_HANDLE"],
             "youtube_url": app.config["YOUTUBE_URL"],
             "github_url": app.config["GITHUB_URL"],
+            "facebook_url": app.config["FACEBOOK_URL"],
+            "phone_display": app.config["PHONE_DISPLAY"],
+            "whatsapp_url": app.config["WHATSAPP_URL"],
             "site_url": app.config["SITE_URL"],
             "social_login": social_login_status(app),
+            "breadcrumbs": breadcrumbs,
         }
 
 
@@ -109,6 +142,30 @@ def _install_security_headers(app: Flask) -> None:
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
         return response
+
+
+def _install_analytics(app: Flask) -> None:
+    ignored_endpoints = {"static", "healthz", "robots_txt", "sitemap_xml"}
+
+    @app.before_request
+    def record_page_view():
+        if request.method != "GET" or request.endpoint in ignored_endpoints:
+            return None
+        if request.path.startswith("/static/"):
+            return None
+
+        visitor_id = session.get("visitor_id")
+        if not visitor_id:
+            visitor_id = secrets.token_urlsafe(16)
+            session["visitor_id"] = visitor_id
+
+        record_analytics_event(
+            "page_view",
+            visitor_id=visitor_id,
+            user_id=session.get("user_id"),
+            path=request.path,
+        )
+        return None
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -125,6 +182,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     _install_csrf(app)
     _install_template_context(app)
     _install_security_headers(app)
+    _install_analytics(app)
 
     app.register_blueprint(page_bp)
     app.register_blueprint(auth_bp)
@@ -132,10 +190,6 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(settings_bp)
     app.register_blueprint(ml_bp)
     app.register_blueprint(admin_bp)
-
-    @app.get("/blog")
-    def blog():
-        abort(404)
 
     @app.get("/healthz")
     def healthz():
@@ -158,14 +212,15 @@ def create_app(test_config: dict | None = None) -> Flask:
         paths = [
             url_for("pages.index"),
             url_for("pages.about"),
-            url_for("pages.services"),
+            url_for("pages.pages_directory"),
             url_for("pages.pricing"),
+            url_for("pages.project_request"),
+            url_for("pages.blueprint"),
             url_for("pages.quote"),
             url_for("pages.projects"),
-            url_for("pages.case_studies"),
-            url_for("pages.testimonials"),
             url_for("auth.login"),
             url_for("auth.signup"),
+
         ]
         urls = "\n".join(
             f"  <url><loc>{app.config['SITE_URL']}{path}</loc></url>" for path in paths
